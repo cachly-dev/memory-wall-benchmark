@@ -1,0 +1,90 @@
+\documentclass[10pt,twocolumn]{article}
+\usepackage[margin=0.8in]{geometry}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage{microtype}
+
+\newtheorem{definition}{Definition}
+
+\title{\textbf{Breaking the Memory Wall in Interactive AI Agent Memory:}\\
+\large Empirical Analysis from 0.2\,W Edge Hardware to Blackwell GPUs and Formal Verification of Isolation Invariants}
+
+\author{
+  Heinrich Neb\\
+  \small Cachly Research \quad \texttt{heinrich.neb89@gmail.com}\\
+  \small Artifact \& Raw Logs: \url{https://github.com/cachly-dev/memory-wall-benchmark}
+}
+\date{December 24, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Modern AI agent memory infrastructures predominantly treat retrieval and reranking as GPU-bound compute workloads, relying on high-precision floating-point vector stores and frozen neural cross-encoders. We demonstrate empirically and analytically that interactive AI agent memory (\emph{Batch-1} query execution) is fundamentally governed by the \emph{memory bandwidth wall} rather than arithmetic throughput (FLOPS). Measuring end-to-end latency, memory footprint, and live electrical power at $0\,\text{ms}$ network overhead across four real hardware tiers---from a $0.2\,\text{W}$ \$20 RISC-V wearable and a $5\,\text{W}$ \texteuro 80 ARM single-board computer to a workstation CPU and an NVIDIA RTX PRO 4000 Blackwell (24\,GB VRAM)---a compact single-core CPU retrieval engine outperforms Blackwell GPU exact search at Batch-1 on $10^6$ real $384$-dimensional embeddings by $2.6\times$--$6.5\times$ ($0.42$--$0.56\,\text{ms}$ vs.\ $1.43$--$2.71\,\text{ms}$, $71.5\,\text{MB}$ RAM vs.\ $740$--$1{,}473\,\text{MB}$ VRAM, $0$ GPUs), while Blackwell Tensor Cores dominate offline Batch-512 bulk throughput ($39{,}087\,\text{QPS}$). For 20-candidate Batch-1 reranking, GPU cross-encoders (\texttt{bge-reranker-v2-m3}: $33.53\,\text{ms}$ at $81.5\,\text{W}$; \texttt{mxbai-rerank-large-v2}: $71.83\,\text{ms}$ at $98.3\,\text{W}$) are outperformed by a $0.2\,\text{W}$ wearable ($16.7\,\text{ms}$) and by $>33\times$ on 1 CPU core with live online adaptation. Against \texttt{hnswlib} and FAISS~1.16.1, multi-tenant isolation achieves $283\times$ lower latency at $1\%$ tenant selectivity ($0.031\,\text{ms}$ vs.\ $8.773\,\text{ms}$) without deletion crashes. On \texttt{HaluMem} ($n=1{,}767$ overwritten facts), contradiction-aware adaptive ranking improves current-fact wins by $+20.1$ percentage points ($57.3\%$ vs.\ $37.2\%$). On official \texttt{LoCoMo} ($n=240$, $1{,}440$ live EU-LLM calls, $0$ errors), compact Top-6 memory reduces prompt tokens by $89.9\%$--$92.6\%$ with non-degraded F1. Finally, $166$ bit-precise Rust Kani formal proofs verify production storage, policy, tenant-isolation, Hamiltonian bound, combinatorial optimization, and date/UTF-8 invariants directly against compiled MIR, catching a real silent release-build overflow defect prior to deployment.
+\end{abstract}
+
+\section{Introduction}
+Long-horizon autonomous agents require persistent episodic memory providing four simultaneous guarantees: (i)~sub-millisecond interactive retrieval at Batch-1, (ii)~strict multi-tenant isolation and verifiable cryptographic erasure, (iii)~temporal truth under overwritten facts, and (iv)~live adaptation to real user clicks without offline GPU retraining. Building on discrete combinatorial consistency~\cite{bernard2019synchronization,roetzer2024discomatch}, leakage-free empirical protocols from biomedical machine learning~\cite{husch2020fastfield,proverbio2019approxon}, and bit-precise Rust model checking~\cite{kani2022}, we present a unified hardware-to-verification study spanning three orders of magnitude in electrical power.
+
+\section{Unified Formulation: Proof-Carrying Discrete Memory}
+Given stored records $\mathcal{D}=\{1,\dots,N\}$ partitioned by tenant scope $\tau_i \in \mathcal{T}$ and query $q \in \mathbb{R}^d$, selecting a consistent top-$k$ subset $S \subseteq \mathcal{D}_\tau$ minimizes the discrete energy
+\begin{equation}
+  H(S; q, \tau) = -\sum_{i \in S} \big(\phi(q, s_i) + b_i(t)\big) + \sum_{\substack{i,j \in S \\ i<j}} J_{ij},
+\end{equation}
+where $s_i \in \{-1,+1\}^d$ is a compact discrete representation, $\phi$ is a multiply-free asymmetric score, $b_i(t)$ is an online adaptive CPU bias updated from user feedback (\emph{Ben}), and $J_{ij} \in [0,+\infty]$ encodes antiferromagnetic contradiction coupling between superseded and current facts. Four core invariants (Strict Non-Interference, Complete Cryptographic Erasure, Monotonic Non-Contradiction, and Bound-Sound Pruning) are verified directly on production Rust MIR via Kani~\cite{kani2022}.
+
+\section{Experimental Protocol \& Anti-Leakage Discipline}
+All latencies are measured locally at $0\,\text{ms}$ network overhead. Unseen OOD corpora include $10^6$ Wikipedia (\texttt{MiniLM}), $10^6$ \texttt{bge-small-v1.5}, $164{,}900$ Amazon (\texttt{e5-small}), and real $1024\text{d}$ \texttt{Qwen3-0.6B} documents. For $10^7$-scale GPU runs, matrices are allocated directly in target precision to guarantee fair VRAM accounting. Accuracy metrics report $95\%$ bootstrap confidence intervals ($5{,}000$ resamples), and failure modes (Batch-512 GPU dominance; synthetic random orthogonal noise) are explicitly documented.
+
+\section{Empirical Results}
+
+\begin{table*}[t]
+\centering
+\caption{Live hardware ladder at $0\,\text{ms}$ network overhead (NVIDIA RTX PRO 4000 Blackwell 24\,GB VRAM, CUDA 12.8, live \texttt{nvidia-smi} wattage vs.\ single-core CPU and edge hardware).}
+\label{tab:main}
+\small
+\begin{tabular}{@{}llrrrr@{}}
+\toprule
+\textbf{Workload} & \textbf{System / Precision} & \textbf{p50 Latency} & \textbf{Power} & \textbf{Energy / 1M Q} & \textbf{Memory} \\
+\midrule
+$10^6 \times 384\text{d}$ (Batch-1) & 1 CPU Core (\texttt{bge-small}, $96.4\%$ R@10) & \textbf{0.42\,ms} & $\sim 8$--$15\,\text{W}$ & $\sim 1$--$2\,\text{Wh}$ & \textbf{71.5\,MB} \\
+$10^6 \times 384\text{d}$ (Batch-1) & 1 CPU Core (Wiki \texttt{MiniLM}, $97.0\%$ R@10) & \textbf{0.56\,ms} & $\sim 8$--$15\,\text{W}$ & $\sim 1.5$--$2.5\,\text{Wh}$ & \textbf{71.5\,MB} \\
+$10^6 \times 384\text{d}$ (Batch-1) & RTX PRO 4000 Blackwell (\texttt{fp16} / \texttt{bf16}) & 1.433\,ms & 119.9\,W & 47.8\,Wh & 740.5\,MB \\
+$10^6 \times 384\text{d}$ (Batch-1) & 2020 Laptop (Ryzen 5 4600H, 1 Core) & 2.070\,ms & $\sim 15\,\text{W}$ & $\sim 8.6\,\text{Wh}$ & \textbf{61.2\,MB} \\
+$10^6 \times 384\text{d}$ (Batch-1) & RTX PRO 4000 Blackwell (\texttt{fp32} exact) & 2.709\,ms & 67.7\,W & 51.0\,Wh & 1{,}473\,MB \\
+$10^6 \times 1024\text{d}$ (Batch-1) & RTX PRO 4000 Blackwell (\texttt{fp16} / \texttt{fp32}) & 3.52 / 7.37\,ms & 82--92\,W & 80.5--188.4\,Wh & 2.0--3.9\,GB \\
+\midrule
+$10^7 \times 384\text{d}$ (Batch-1) & RTX PRO 4000 Blackwell (\texttt{fp16} / \texttt{fp32}) & 12.84 / 27.56\,ms & 44 / 134\,W & 156 / 1{,}023\,Wh & 7.3 / 14.7\,GB \\
+$10^7 \times 384\text{d}$ (Batch-1) & 2020 Laptop (1 Core) / \texteuro 80 Pi 5 (1\% tenant) & 16.52 / \textbf{2.78\,ms} & 15 / \textbf{5\,W} & 69 / \textbf{3.9\,Wh} & \textbf{610.5\,MB} \\
+$10^7 \times 1024\text{d}$ (Batch-1) & RTX PRO 4000 Blackwell (\texttt{fp16} / \texttt{fp32}) & 34.13\,ms / \textbf{OOM} & 139.5\,W & 1{,}322\,Wh & 19.5 / 38.2\,GB \\
+\midrule
+$10^6 \times 384\text{d}$ (\textbf{Batch-512}) & RTX PRO 4000 Blackwell (\texttt{bf16}, offline) & \textbf{0.0256\,ms/q} & 138.2\,W & \textbf{0.98\,Wh} & 740.5\,MB \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\subsection{Edge-to-Blackwell Retrieval, Rivals, Reranking, Truth, and Verification}
+Table~\ref{tab:main} establishes the Memory Wall crossover: at Batch-1, 1 CPU core beats Blackwell by $2.6\times$--$6.5\times$ ($10^6 \times 384\text{d}$), a 2020 laptop beats Blackwell \texttt{fp32} at $10^7 \times 384\text{d}$ ($16.52$ vs.\ $27.56\,\text{ms}$), an \texteuro 80 Pi~5 holds $10^7$ embeddings in $610.5\,\text{MB}$ ($1.27\,\text{s}$ build), and a \$20 ESP32-C6 watch ($0.2\,\text{W}$) searches $1{,}024$ real $1024\text{d}$ \texttt{Qwen3-0.6B} embeddings offline in $10.3\,\text{ms}$ ($64\,\text{KB}$ vs.\ $4.1\,\text{MB}$ OOM). At Batch-512, Blackwell wins decisively ($39{,}087\,\text{QPS}$).
+
+Against \texttt{hnswlib} and FAISS~1.16.1 on $164{,}900$ Amazon \texttt{e5-small} embeddings ($\ge 97\%$ R@10, 1 thread): unfiltered search achieves $0.709\,\text{ms}$ ($2.6\,\text{s}$ build) vs.\ \texttt{hnswlib M=32} ($1.384\,\text{ms}$, $39.4\,\text{s}$) and FAISS \texttt{IVF-RaBitQ FastScan} ($1.619\,\text{ms}$); under $1\%$ tenant filtering, $0.031\,\text{ms}$ ($98.8\%$ R@10) outperforms \texttt{hnswlib M=16} ($8.773\,\text{ms}$) by $283\times$, while FAISS HNSW/IVF fail to reach $95\%$ recall and FAISS HNSW aborts on deletion.
+
+For 20-document reranking, Blackwell GPU cross-encoders exhibit a hard throughput ceiling: \texttt{bge-reranker-v2-m3} takes $29.35$--$33.53\,\text{ms}$ at Batch-1 ($64.8$--$81.5\,\text{W}$) and saturates at $100\%$ GPU TDP ($144.4\,\text{W}$) by Batch-8 at just $\mathbf{91.1\,\text{QPS}}$ ($10.98\,\text{ms/q}$, $440.3\,\text{Wh}/10^6$), regressing to $85.6\,\text{QPS}$ at Batch-16, while \texttt{mxbai-rerank-large-v2} takes $71.83\,\text{ms}$ at Batch-1 ($98.3\,\text{W}$, $1{,}962\,\text{Wh}/10^6$). Unlike vector search, cross-encoder GPU batching never catches CPU-only adaptive \emph{Ben} ($<1.0\,\text{ms}$, $>1{,}000\,\text{QPS}$ on 1 core, $45.8 \to 47.6 \to 51.0\,\text{nDCG@10}$ vs.\ $46.0$ static) and is outperformed at Batch-1 even by a $0.2\,\text{W}$ wearable ($16.7\,\text{ms}$). On $10^6$-scale multi-tenant benchmarks against Qdrant and HNSW, compact isolated storage achieves $1.04 / 0.25 / 0.13\,\text{ms}$ p50 across $10 / 100 / 1{,}000$ tenants with zero cross-tenant leakage on erasure (outperforming HNSW across all regimes and Qdrant at $\ge 100$ tenants, while Qdrant remains competitive at $10$ tenants). On $7{,}668$ real Wikipedia revision queries (\texttt{VitaminC}), 1-bit supersession-aware retrieval reaches $77.6\%$ in $0.38\,\text{ms}$ vs.\ $15.6\%$ ($20.0\,\text{ms}$) for naive \texttt{f32}, whereas \texttt{f32} with pre-deleted superseded records achieves $79.9\%$ ($18.5\,\text{ms}$)---isolating supersession filtering as the primary accuracy lever and compact discrete coding as a $48\times$ latency multiplier. On \texttt{HaluMem} ($1{,}767$ overwritten facts), Ben + Write Guard increases current-fact wins from $37.2\%$ to $57.3\%$ ($+20.1\,\text{pts}$). On official \texttt{LoCoMo} ($n=240$, $1{,}440$ calls, $0$ errors), compact Top-6 reduces prompt tokens by $89.9\%$--$92.6\%$ (\texttt{Ministral 3}: $433$ vs.\ $5{,}871$ tokens, F1 $0.1611$ vs.\ $0.1532$). Across the workspace, $166$ merged Rust Kani proofs (58 storage, 11 hot-path, 39 Go/TypeScript policy-kernel proofs across all $2^{65}$ scopes, 43 Hamiltonian energy-bound proofs, and 15 combinatorial kernel proofs) verify critical invariants directly on MIR, catching a silent release-build checkpoint overflow bug before deployment, while inductive decomposition proves bound soundness in $\approx 15\,\text{s}$ per case.
+
+\section{Limitations and Outlook}
+Our design is not intended to replace GPUs on offline Batch-512 bulk jobs ($39{,}087\,\text{QPS}$ on Blackwell) and degrades on structureless synthetic orthogonal white noise ($38.2\%$ R@10 at $10^6$). Beyond agent memory, combining $0.2\,\text{W}$ storage, online CPU adaptation, and Kani formal verification enables verifiable offline medical wearables, closed-loop neural edge controllers, and sovereign autonomous robotics.
+
+\begin{thebibliography}{8}
+\bibitem{malkov2018hnsw} Y.~A.~Malkov and D.~A.~Yashunin, ``HNSW Graphs,'' \emph{IEEE TPAMI}, 2018.
+\bibitem{douze2024faiss} M.~Douze et al., ``The Faiss Library,'' \emph{arXiv:2401.08281}, 2024.
+\bibitem{gao2024rabitq} J.~Gao and C.~Long, ``RaBitQ,'' \emph{ACM SIGMOD}, 2024.
+\bibitem{bernard2019synchronization} F.~Bernard et al., ``HiPPI,'' \emph{ICCV}, 2019.
+\bibitem{roetzer2024discomatch} P.~Roetzer, A.~Abbas, D.~Cao, F.~Bernard, and P.~Swoboda, ``DiscoMatch,'' \emph{ECCV}, 2024.
+\bibitem{husch2020fastfield} B.~Baniasadi et al.\ and A.~Husch, ``FastField,'' \emph{NeuroImage}, 2020.
+\bibitem{proverbio2019approxon} D.~Proverbio and A.~Husch, ``ApproXON,'' \emph{bioRxiv}, 2019.
+\bibitem{kani2022} A.~VanHattum et al., ``Kani Rust Verifier,'' \emph{ICSE-SEIP}, 2022.
+\end{thebibliography}
+
+\end{document}

@@ -99,3 +99,10 @@ Unlike vector search (where Blackwell wins offline at Batch-512), neural cross-e
 *Compare:* Even at maximum GPU batch saturation (`144.4 W`), `bge-reranker-v2-m3` on an NVIDIA RTX PRO 4000 Blackwell tops out at `91.1 QPS` (`10.98 ms/q`), whereas Ben on 1 CPU core delivers `>1,000 QPS` (`<1 ms/q`, `<15 W`) and adapts live from user feedback.
 
 Raw JSON: [`data/blackwell_phase5_reranker_curve.json`](./data/blackwell_phase5_reranker_curve.json) & [`data/blackwell_phase4_same_host_rivals.json`](./data/blackwell_phase4_same_host_rivals.json)
+
+
+## Technical Preprint (LaTeX + PDF)
+
+- **PDF Preprint:** [paper/paper_memory_wall_2026.pdf](paper/paper_memory_wall_2026.pdf)
+- **LaTeX Source:** [paper/main.tex](paper/main.tex)
+- **Formal Verification:** 166 machine-checked Rust Kani proofs merged on `main` (58 storage, 11 hot-path, 39 Go/TypeScript policy-kernel, 43 Hamiltonian energy-bound, and 15 combinatorial kernel proofs).
