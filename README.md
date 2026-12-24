@@ -69,3 +69,16 @@ To stay 100% fair to the GPU, the `10M` benchmark allocates the matrix directly 
 | **`deepseek-flash` / `deepseek-v4-pro`** | Cloud LLM API | **1,385 ms / 6,191.5 ms** | 1,814 tokens (v4-pro) | No |
 
 Full raw JSON logs live in [`data/`](./data/). Every measurement script lives in [`scripts/`](./scripts/).
+
+
+## Official LoCoMo Multi-LLM Evaluation (n=240, 1,440 Live Calls, 0 Errors, 95% Bootstrap CIs)
+
+Evaluated on 240 official LoCoMo QA pairs evenly across all 10 conversations (`5,000x` bootstrap 95% CIs, zero errors):
+
+| EU Model (Trooper.AI) | Full Context F1 [95% CI] | Full Tokens / p50 | Compact Top-6 F1 [95% CI] | Compact Tokens / p50 | Token Reduction |
+|---|---:|---:|---:|---:|---:|
+| **Gemma 4 2.3B** | 0.1519 [0.122; 0.183] | 6,068 · 474.3 ms | 0.1300 [0.101; 0.162] | **455** · **415.7 ms** | **-92.5%** |
+| **Ministral 3 13.5B** | 0.1532 [0.121; 0.187] | 5,871 · 463.6 ms | **0.1611** [0.125; 0.200] | **433** · **450.5 ms** | **-92.6%** (+0.8 F1) |
+| **Ornith 1.5 35B MoE** | 0.1967 [0.162; 0.233] | 6,138 · 865.0 ms | 0.1898 [0.153; 0.231] | **623** · **795.8 ms** | **-89.9%** |
+
+Raw results: [`data/locomo_n240_eu_llms.json`](./data/locomo_n240_eu_llms.json)

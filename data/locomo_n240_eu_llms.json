@@ -1,0 +1,87 @@
+{
+  "timestamp_utc": "2026-12-24T04:41:20Z",
+  "n_questions": 240,
+  "models": {
+    "parse-fast": {
+      "label": "Gemma 4 2.3B",
+      "arms": {
+        "full_context": {
+          "n_ok": 240,
+          "n_err": 0,
+          "mean_f1": 0.1519,
+          "f1_ci95": [
+            0.1221,
+            0.1834
+          ],
+          "p50_ms": 474.3,
+          "mean_prompt_tokens": 6067.7
+        },
+        "compact_top6": {
+          "n_ok": 240,
+          "n_err": 0,
+          "mean_f1": 0.13,
+          "f1_ci95": [
+            0.101,
+            0.1616
+          ],
+          "p50_ms": 415.7,
+          "mean_prompt_tokens": 455.3
+        }
+      }
+    },
+    "parse-strong": {
+      "label": "Ministral 3 13.5B",
+      "arms": {
+        "full_context": {
+          "n_ok": 240,
+          "n_err": 0,
+          "mean_f1": 0.1532,
+          "f1_ci95": [
+            0.1214,
+            0.1873
+          ],
+          "p50_ms": 463.6,
+          "mean_prompt_tokens": 5870.6
+        },
+        "compact_top6": {
+          "n_ok": 240,
+          "n_err": 0,
+          "mean_f1": 0.1611,
+          "f1_ci95": [
+            0.1247,
+            0.2002
+          ],
+          "p50_ms": 450.5,
+          "mean_prompt_tokens": 432.9
+        }
+      }
+    },
+    "reason-strong": {
+      "label": "Ornith 1.5 35B MoE",
+      "arms": {
+        "full_context": {
+          "n_ok": 240,
+          "n_err": 0,
+          "mean_f1": 0.1967,
+          "f1_ci95": [
+            0.1621,
+            0.2331
+          ],
+          "p50_ms": 865.0,
+          "mean_prompt_tokens": 6137.6
+        },
+        "compact_top6": {
+          "n_ok": 240,
+          "n_err": 0,
+          "mean_f1": 0.1898,
+          "f1_ci95": [
+            0.1531,
+            0.2308
+          ],
+          "p50_ms": 795.8,
+          "mean_prompt_tokens": 622.7
+        }
+      }
+    }
+  }
+}
