@@ -1,0 +1,63 @@
+{
+  "timestamp_utc": "2026-12-24T06:07:16Z",
+  "model": "BAAI/bge-reranker-v2-m3",
+  "docs_per_query": 20,
+  "gpu": "NVIDIA RTX PRO 4000 Blackwell",
+  "batches": {
+    "q_batch_1": {
+      "queries_per_batch": 1,
+      "pairs_per_batch": 20,
+      "batch_p50_ms": 29.35,
+      "batch_p99_ms": 30.4,
+      "per_query_ms": 29.35,
+      "qps": 34.1,
+      "watts_mean": 64.76,
+      "temp_max_c": 39.0,
+      "wh_per_1m_queries": 528.0
+    },
+    "q_batch_2": {
+      "queries_per_batch": 2,
+      "pairs_per_batch": 40,
+      "batch_p50_ms": 29.6,
+      "batch_p99_ms": 30.1,
+      "per_query_ms": 14.8,
+      "qps": 67.6,
+      "watts_mean": 123.75,
+      "temp_max_c": 43.0,
+      "wh_per_1m_queries": 508.8
+    },
+    "q_batch_4": {
+      "queries_per_batch": 4,
+      "pairs_per_batch": 80,
+      "batch_p50_ms": 47.93,
+      "batch_p99_ms": 48.07,
+      "per_query_ms": 11.98,
+      "qps": 83.5,
+      "watts_mean": 142.98,
+      "temp_max_c": 45.0,
+      "wh_per_1m_queries": 475.9
+    },
+    "q_batch_8": {
+      "queries_per_batch": 8,
+      "pairs_per_batch": 160,
+      "batch_p50_ms": 87.82,
+      "batch_p99_ms": 87.95,
+      "per_query_ms": 10.98,
+      "qps": 91.1,
+      "watts_mean": 144.4,
+      "temp_max_c": 46.0,
+      "wh_per_1m_queries": 440.3
+    },
+    "q_batch_16": {
+      "queries_per_batch": 16,
+      "pairs_per_batch": 320,
+      "batch_p50_ms": 186.96,
+      "batch_p99_ms": 187.26,
+      "per_query_ms": 11.68,
+      "qps": 85.6,
+      "watts_mean": 143.71,
+      "temp_max_c": 48.0,
+      "wh_per_1m_queries": 466.5
+    }
+  }
+}

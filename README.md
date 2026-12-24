@@ -82,3 +82,20 @@ Evaluated on 240 official LoCoMo QA pairs evenly across all 10 conversations (`5
 | **Ornith 1.5 35B MoE** | 0.1967 [0.162; 0.233] | 6,138 · 865.0 ms | 0.1898 [0.153; 0.231] | **623** · **795.8 ms** | **-89.9%** |
 
 Raw results: [`data/locomo_n240_eu_llms.json`](./data/locomo_n240_eu_llms.json)
+
+
+## Blackwell GPU Cross-Encoder Batch-Scaling Ceiling (`BAAI/bge-reranker-v2-m3`, 20 Docs/Query)
+
+Unlike vector search (where Blackwell wins offline at Batch-512), neural cross-encoder reranking hits **100% GPU TDP (144.4 W)** at just Batch-8 and caps out at **91.1 QPS**:
+
+| Query Batch Size (20 Docs/Q) | Batch Latency p50 | Per-Query Latency | Throughput (QPS) | Live GPU Power | Energy / 1M Queries |
+|---:|---:|---:|---:|---:|---:|
+| **Batch-1** (20 pairs) | 29.35 ms | 29.35 ms | 34.1 QPS | 64.8 W | 528.0 Wh |
+| **Batch-2** (40 pairs) | 29.60 ms | 14.80 ms | 67.6 QPS | 123.8 W | 508.8 Wh |
+| **Batch-4** (80 pairs) | 47.93 ms | 11.98 ms | 83.5 QPS | 143.0 W | 475.9 Wh |
+| **Batch-8** (160 pairs, peak) | 87.82 ms | **10.98 ms** | **91.1 QPS (peak)** | **144.4 W (100% TDP)** | **440.3 Wh** |
+| **Batch-16** (320 pairs) | 186.96 ms | 11.68 ms | 85.6 QPS | 143.7 W | 466.5 Wh |
+
+*Compare:* Even at maximum GPU batch saturation (`144.4 W`), `bge-reranker-v2-m3` on an NVIDIA RTX PRO 4000 Blackwell tops out at `91.1 QPS` (`10.98 ms/q`), whereas Ben on 1 CPU core delivers `>1,000 QPS` (`<1 ms/q`, `<15 W`) and adapts live from user feedback.
+
+Raw JSON: [`data/blackwell_phase5_reranker_curve.json`](./data/blackwell_phase5_reranker_curve.json) & [`data/blackwell_phase4_same_host_rivals.json`](./data/blackwell_phase4_same_host_rivals.json)
