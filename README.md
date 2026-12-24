@@ -1,5 +1,10 @@
 # memory-wall-benchmark (Public Black-Box Challenge Repo)
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25604258.svg)](https://doi.org/10.5281/zenodo.25604258)
+
+> **Preprint (Zenodo DOI):** [10.5281/zenodo.25604258](https://doi.org/10.5281/zenodo.25604258) | **Video Demo (YouTube Shorts):** [Watch on @cachly-dev](https://www.youtube.com/shorts/GIL4uzhJvxg)
+
+
 Reproducible, black-box benchmark suite testing AI memory retrieval, multi-tenant filtering, sub-10 ms erasure, crash safety, and energy per query across four hardware classes:
 
 1. **$20 ESP32-C6 Watch (0.2 W)**
