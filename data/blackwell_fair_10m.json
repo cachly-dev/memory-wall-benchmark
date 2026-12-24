@@ -1,0 +1,125 @@
+{
+  "timestamp_utc": "2026-12-24T04:41:10Z",
+  "gpu": "NVIDIA RTX PRO 4000 Blackwell",
+  "cases": [
+    {
+      "n_docs": 10000000,
+      "dim": 384,
+      "dtype": "float16",
+      "raw_matrix_gb": 7.15,
+      "batches": {
+        "batch_1": {
+          "status": "ok",
+          "e2e_batch_p50_ms": 12.843,
+          "e2e_batch_p99_ms": 12.98,
+          "e2e_per_query_ms": 12.843,
+          "qps_e2e": 77.9,
+          "watts_mean": 43.84,
+          "wh_per_1m_queries": 156.4
+        },
+        "batch_8": {
+          "status": "ok",
+          "e2e_batch_p50_ms": 14.333,
+          "e2e_batch_p99_ms": 14.485,
+          "e2e_per_query_ms": 1.7916,
+          "qps_e2e": 558.2,
+          "watts_mean": 132.69,
+          "wh_per_1m_queries": 66.03
+        },
+        "batch_64": {
+          "status": "ok",
+          "e2e_batch_p50_ms": 25.819,
+          "e2e_batch_p99_ms": 25.989,
+          "e2e_per_query_ms": 0.4034,
+          "qps_e2e": 2478.8,
+          "watts_mean": 140.68,
+          "wh_per_1m_queries": 15.76
+        }
+      },
+      "vram_allocated_mb": 7324.2,
+      "status": "ok"
+    },
+    {
+      "n_docs": 10000000,
+      "dim": 384,
+      "dtype": "float32",
+      "raw_matrix_gb": 14.31,
+      "batches": {
+        "batch_1": {
+          "status": "ok",
+          "e2e_batch_p50_ms": 27.555,
+          "e2e_batch_p99_ms": 28.073,
+          "e2e_per_query_ms": 27.5547,
+          "qps_e2e": 36.3,
+          "watts_mean": 133.71,
+          "wh_per_1m_queries": 1023.43
+        },
+        "batch_8": {
+          "status": "ok",
+          "e2e_batch_p50_ms": 30.956,
+          "e2e_batch_p99_ms": 31.021,
+          "e2e_per_query_ms": 3.8694,
+          "qps_e2e": 258.4,
+          "watts_mean": 145.04,
+          "wh_per_1m_queries": 155.9
+        },
+        "batch_64": {
+          "status": "ok",
+          "e2e_batch_p50_ms": 61.686,
+          "e2e_batch_p99_ms": 61.939,
+          "e2e_per_query_ms": 0.9638,
+          "qps_e2e": 1037.5,
+          "watts_mean": 141.92,
+          "wh_per_1m_queries": 38.0
+        }
+      },
+      "vram_allocated_mb": 14656.6,
+      "status": "ok"
+    },
+    {
+      "n_docs": 10000000,
+      "dim": 1024,
+      "dtype": "float16",
+      "raw_matrix_gb": 19.07,
+      "batches": {
+        "batch_1": {
+          "status": "ok",
+          "e2e_batch_p50_ms": 34.13,
+          "e2e_batch_p99_ms": 34.191,
+          "e2e_per_query_ms": 34.1298,
+          "qps_e2e": 29.3,
+          "watts_mean": 139.46,
+          "wh_per_1m_queries": 1322.15
+        },
+        "batch_8": {
+          "status": "ok",
+          "e2e_batch_p50_ms": 35.194,
+          "e2e_batch_p99_ms": 35.298,
+          "e2e_per_query_ms": 4.3993,
+          "qps_e2e": 227.3,
+          "watts_mean": 145.02,
+          "wh_per_1m_queries": 177.22
+        },
+        "batch_64": {
+          "status": "ok",
+          "e2e_batch_p50_ms": 48.622,
+          "e2e_batch_p99_ms": 48.942,
+          "e2e_per_query_ms": 0.7597,
+          "qps_e2e": 1316.3,
+          "watts_mean": 145.02,
+          "wh_per_1m_queries": 30.6
+        }
+      },
+      "vram_allocated_mb": 19540.1,
+      "status": "ok"
+    },
+    {
+      "n_docs": 10000000,
+      "dim": 1024,
+      "dtype": "float32",
+      "raw_matrix_gb": 38.15,
+      "batches": {},
+      "status": "CUDA_OOM_AT_ALLOC"
+    }
+  ]
+}

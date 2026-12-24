@@ -1,0 +1,19 @@
+{
+  "gpu": "NVIDIA RTX PRO 4000 Blackwell",
+  "models": [
+    {
+      "model": "BAAI/bge-reranker-v2-m3",
+      "b1_20docs_p50_ms": 33.53,
+      "b1_20docs_p99_ms": 59.21,
+      "watts_mean": 81.5,
+      "wh_per_1m_queries": 759.1
+    },
+    {
+      "model": "mixedbread-ai/mxbai-rerank-large-v2",
+      "b1_20docs_p50_ms": 71.83,
+      "b1_20docs_p99_ms": 116.39,
+      "watts_mean": 98.3,
+      "wh_per_1m_queries": 1962.2
+    }
+  ]
+}
