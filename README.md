@@ -131,4 +131,14 @@ Raw JSON: [`data/blackwell_phase5_reranker_curve.json`](./data/blackwell_phase5_
 
 - **PDF Preprint:** [paper/paper_memory_wall_2026.pdf](paper/paper_memory_wall_2026.pdf)
 - **LaTeX Source:** [paper/main.tex](paper/main.tex)
-- **Formal Verification:** 166 machine-checked Rust Kani proofs merged on `main` (58 storage, 11 hot-path, 39 Go/TypeScript policy-kernel, 43 Hamiltonian energy-bound, and 15 combinatorial kernel proofs).
+## Formal verification: how the proof counts relate
+
+The Kani proof numbers in this repository are snapshots of a growing suite, so they differ by date:
+
+| Where | Count | What it is |
+|---|---:|---|
+| `data/results_2026_12_24.json` (`formal_proofs_merged`) | 69 | Value recorded together with that measurement run. It is frozen with the data and not updated. |
+| Preprint (PDF, LaTeX, Zenodo) | 166 | Count of merged Rust Kani proofs at the time the preprint was written, with the breakdown given in the paper. The preprint is a fixed document. |
+| Source tree on `main` of the private cachly monorepo, 2026-12-26 | 293 | Number of `#[kani::proof]` harnesses in the `cortex-rs` workspace, counted with `grep`. Across all Rust code in that repository, including experiments and tools, the count is 372. |
+
+The counts are numbers of proof harnesses in source, not a claim that all of them were re-verified on the date shown. The Kani source lives in the private monorepo and is not part of this benchmark repository, so these counts cannot be re-checked from here. Nothing in the benchmark timings above depends on them.
