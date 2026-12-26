@@ -1,9 +1,31 @@
-# memory-wall-benchmark (Public Black-Box Challenge Repo)
+# memory-wall-benchmark
+
+**Your vector index runs out of RAM long before your data runs out of room. This benchmark shows what happens when it does not.**
+
+10,000,000 embeddings in **610.5 MB** on an 80 EUR Raspberry Pi 5 (float32 runs out of memory), 0.031 ms tenant-filtered queries, and honest results where the GPU wins. Every number comes with raw JSON logs and the script that measured it.
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25604258.svg)](https://doi.org/10.5281/zenodo.25604258)
 
-> **Preprint (Zenodo DOI):** [10.5281/zenodo.25604258](https://doi.org/10.5281/zenodo.25604258) | **Video Demo (YouTube Shorts):** [Watch on @cachly-dev](https://www.youtube.com/shorts/GIL4uzhJvxg)
+## Try it in 10 seconds
 
+No GPU needed to inspect the measurements:
+
+```bash
+git clone https://github.com/cachly-dev/memory-wall-benchmark && cd memory-wall-benchmark
+python -c "import json;d=json.load(open('data/results_2026_12_24.json'));print(d['measured_date'], list(d['tiers']))"
+```
+
+Re-running the benchmark scripts in `scripts/` needs Python with `numpy`, `hnswlib` and PyTorch (the Blackwell scripts need an NVIDIA GPU).
+
+## Links
+
+- **[cachly.dev](https://cachly.dev):** shared memory for your AI coding tools, hosted in the EU
+- **[opencachedb.dev](https://opencachedb.dev):** the compact storage engine behind these results, source in [cachly-dev/opencachedb](https://github.com/cachly-dev/opencachedb)
+- **[openben.dev](https://openben.dev):** the CPU reranker with live adaptation, source in [cachly-dev/ben](https://github.com/cachly-dev/ben)
+- **Preprint (Zenodo DOI):** [10.5281/zenodo.25604258](https://doi.org/10.5281/zenodo.25604258)
+- **Video demo:** [YouTube Shorts on @cachly-dev](https://www.youtube.com/shorts/GIL4uzhJvxg)
+
+## What is measured
 
 Reproducible, black-box benchmark suite testing AI memory retrieval, multi-tenant filtering, sub-10 ms erasure, crash safety, and energy per query across four hardware classes:
 
@@ -29,7 +51,6 @@ Reproducible, black-box benchmark suite testing AI memory retrieval, multi-tenan
 | 2020 Huawei Laptop (0 GPU) | 10,000,000 memories (scale) | 0.91 s | 610.5 MB (f32: OOM) | 2.86 ms (1% tenant) / 16.5 ms (all) | f32 OOM | 6T 206 QPS |
 | 1 CPU Thread | 1M real Wikipedia MiniLM | <1 s | 71.5 MB index | 0.56 ms | 161x | 97.0% Recall@10 |
 | 1 CPU Thread | 1M real bge-small-v1.5 | <1 s | 71.5 MB index | 0.42 ms | 213x | 96.4% Recall@10 |
-| Blackwell RTX Pro 4000 | Batch-1 / 8 / 64 / 512 | TBD | TBD | `[BLACKWELL_SLOT]` | `[BLACKWELL_SLOT]` | `run_blackwell_comprehensive.py` ready |
 
 ## Head-to-Head vs. hnswlib, FAISS HNSW, and FAISS 1.16.1 IVF-RaBitQ FastScan
 
