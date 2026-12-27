@@ -2,7 +2,7 @@
 
 **Your vector index runs out of RAM long before your data runs out of room. This benchmark shows what happens when it does not.**
 
-10,000,000 embeddings in **610.5 MB** on an 80 EUR Raspberry Pi 5 (float32 runs out of memory), 0.031 ms tenant-filtered queries, and honest results where the GPU wins. Every number comes with raw JSON logs and the script that measured it.
+10,000,000 embeddings in **610.5 MB** on an 80 EUR Raspberry Pi 5 (float32 runs out of memory), 0.031 ms tenant-filtered queries, and honest results where the GPU wins. Every number comes with its raw JSON data. Scripts are in `scripts/` for the runs whose code is public.
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25604258.svg)](https://doi.org/10.5281/zenodo.25604258)
 
@@ -125,6 +125,28 @@ Unlike vector search (where Blackwell wins offline at Batch-512), neural cross-e
 *Compare:* Even at maximum GPU batch saturation (`144.4 W`), `bge-reranker-v2-m3` on an NVIDIA RTX PRO 4000 Blackwell tops out at `91.1 QPS` (`10.98 ms/q`), whereas Ben on 1 CPU core delivers `>1,000 QPS` (`<1 ms/q`, `<15 W`) and adapts live from user feedback.
 
 Raw JSON: [`data/blackwell_phase5_reranker_curve.json`](./data/blackwell_phase5_reranker_curve.json) & [`data/blackwell_phase4_same_host_rivals.json`](./data/blackwell_phase4_same_host_rivals.json)
+
+
+## Stage 4: CPU vs. RTX 4080 SUPER at 1 to 1,000 tenants (3 passes, 27 Dec 2026)
+
+Intel Xeon E5-2697 v4 (2016, AVX2, no AVX-512) against one NVIDIA RTX 4080 SUPER, with FAISS GPU and RAPIDS cuVS CAGRA as baselines. 3 full passes, every cell shows the fastest pass. 1,000 tenants, `nq` queries, Recall@10 level 0.99:
+
+| Arm | Recall@10 | 1 query p50 | 512 at once | Energy / query |
+|---|---:|---:|---:|---:|
+| CPU, 1-bit codes + f32 re-rank | 0.9960 | **31.3 µs** | 236,790 /s | – |
+| GPU, 1-bit codes + f32 re-rank | 0.9960 | 41.0 µs | **1,063,061 /s** | **0.165 mJ** |
+| GPU, FAISS Flat (best FAISS arm) | 1.0000 | 94.1 µs | 9,006 /s | 5.674 mJ |
+| GPU, FAISS IVF-Flat | 1.0000 | 153.8 µs | 6,474 /s | 8.125 mJ |
+| GPU, RAPIDS cuVS CAGRA | 0.9997 | 758.0 µs | 1,572 /s | 27.665 mJ |
+
+- **GPU 1-bit vs. CAGRA at 1,000 tenants:** 18.5x lower latency, 676x higher throughput, 168x less energy per query.
+- **GPU 1-bit vs. best FAISS arm:** 2.3x lower latency, 118x higher throughput, 34x less energy per query.
+- **1 tenant, 512 at once:** the GPU is 11.0x (`nq`) and 11.43x (`ood`) the CPU.
+- **Scan-only, 1,000 tenants (Recall@10 0.54, no re-rank):** CPU 8.97 µs, GPU 14.6 µs incl. launch (12.3 µs compute only). 3 of 3 passes agree.
+- **Answer check:** 0 deviating answers in 16 of 16 settings.
+- **Undecided:** One question at 1,000 tenants and Recall@10 0.99. The CPU's 31.3 µs against the GPU's 41.0 µs (32.8 µs compute only) is not a decided win: only 1 of 3 passes put the CPU ahead.
+
+Method, all tables, and the limits (spread between passes, recall levels, hardware, closed engine): **[STAGE4_CPU_VS_GPU_2026_12_27.md](STAGE4_CPU_VS_GPU_2026_12_27.md)**. Data: [`data/stage4_cpu_vs_gpu_multitenant_2026_12_27.json`](data/stage4_cpu_vs_gpu_multitenant_2026_12_27.json).
 
 
 ## Technical Preprint (LaTeX + PDF)
