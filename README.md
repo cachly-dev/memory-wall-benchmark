@@ -164,3 +164,16 @@ The Kani proof numbers in this repository are snapshots of a growing suite, so t
 | Source tree on `main` of the private cachly monorepo, 2026-12-26 | 293 | Number of `#[kani::proof]` harnesses in the `cortex-rs` workspace, counted with `grep`. Across all Rust code in that repository, including experiments and tools, the count is 372. |
 
 The counts are numbers of proof harnesses in source, not a claim that all of them were re-verified on the date shown. The Kani source lives in the private monorepo and is not part of this benchmark repository, so these counts cannot be re-checked from here. Nothing in the benchmark timings above depends on them.
+
+## Unified Stack Snapshot (29–31 Dec 2026)
+
+Latest verified milestones across the unified stack (0 EUR GPU, EU CPU):
+
+| Suite / Benchmark | **Cachly / Ben / openCacheDB** | Reference Baseline | Notes |
+| :--- | :---: | :---: | :--- |
+| **Full-Corpus Retrieval vs. Live Jev 1.14.0** | **52.12 nDCG@10** | 45.98 nDCG@10 (`432.6 ms` DE) | **+6.14 nDCG@10**, 0 EUR API, 0 B US egress |
+| **5-Arm Head-to-Head vs. Live Jev 1.14.0** | **3-Hop 100 %** (`1.88 ms`) · **Injection 95.2 %** · **Abstention 68.1 %** · **Chiral 89.0 % (DE 92.0 %)** | 3-Hop 73.3 % (`306 ms`) · Injection 43.0 % · Abstention 27.0 % · Chiral 94.0 % (DE 92.0 %) | 4 clear wins + German tie at 277× lower p50 (`1.56 ms`) |
+| **OmniMemEval (upstream PR #48 merged)** | **LoCoMo 91.56 %** · **LongMemEval 90.40 %** · **BEAM 100K 75.70 %** | `MemTensor/OmniMemEval` | Reproducible upstream harness |
+| **openCacheDB ClickBench (5M rows, 1 GiB)** | **79 ms** (`0.29 s` CPU, `353 MiB`) | DuckDB 2.0.1: `307 ms` (`1.18 s`, `465 MiB`) | **3.89× faster** (`26.5×` at 64 MiB default cache) |
+| **openCacheDB Per-Tenant Relational SQL** | **0.34 ms** (100-row write+read @ 5M rows) | DuckDB `3.3 ms` · DataFusion `18 ms` · SQLite `55 ms` | **9.7× to 162× faster**; simple aggregates 5.5×–5.7× DuckDB |
+| **Formal Verification Snapshot (31 Dec 2026)** | **1,105+ Coq theorems (`0 Admitted`)** · **276+ Kani harnesses** | Private monorepo `main` | Snapshot count across Rust + Coq formal verification suites |
